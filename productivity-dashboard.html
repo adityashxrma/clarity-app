@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clarity">
+<title>Clarity — Life OS</title>
+<style>
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface2: #f0f0f5;
+  --surface3: #e8e8ed;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.12);
+  --text: #1c1c1e;
+  --text2: #48484a;
+  --text3: #8e8e93;
+  --text4: #aeaeb2;
+  --accent: #007aff;
+  --accent-soft: #e8f1ff;
+  --green: #34c759;
+  --green-soft: #e3f9e7;
+  --orange: #ff9500;
+  --orange-soft: #fff3e0;
+  --red: #ff3b30;
+  --red-soft: #ffebe9;
+  --purple: #af52de;
+  --purple-soft: #f5e9ff;
+  --teal: #5ac8fa;
+  --teal-soft: #e5f7fe;
+  --yellow: #ffcc00;
+  --yellow-soft: #fffbe0;
+  --pink: #ff2d55;
+  --pink-soft: #ffe8ed;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 60px;
+  --header-h: 52px;
+  --font: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+  --mono: 'SF Mono', 'Menlo', monospace;
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface2: #2c2c2e;
+    --surface3: #3a3a3c;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f5f5f7;
+    --text2: #ebebf5cc;
+    --text3: #8e8e93;
+    --text4: #636366;
+    --accent: #0a84ff;
+    --accent-soft: #0a84ff18;
+    --green: #30d158;
+    --green-soft: #30d15815;
+    --orange: #ff9f0a;
+    --orange-soft: #ff9f0a15;
+    --red: #ff453a;
+    --red-soft: #ff453a15;
+    --purple: #bf5af2;
+    --purple-soft: #bf5af215;
+    --teal: #64d2ff;
+    --teal-soft: #64d2ff15;
+    --yellow: #ffd60a;
+    --yellow-soft: #ffd60a15;
+    --pink: #ff375f;
+    --pink-soft: #ff375f15;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.4);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100dvh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+/* ═══ BOTTOM NAV ═══ */
+#nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--border2);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+@media (prefers-color-scheme: dark) {
+  #nav { background: rgba(28,28,30,0.92); }
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 2px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text3);
+  transition: color var(--transition);
+  -webkit-user-select: none; user-select: none;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item.active svg { stroke-width: 2.2; }
+.nav-label { font-size: 10px; font-weight: 500; letter-spacing: -0.1px; }
+/* ═══ PAGES ═══ */
+#pages {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  padding-top: calc(var(--safe-top) + var(--header-h));
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+}
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px 24px;
+  display: none;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity var(--transition), transform var(--transition);
+}
+.page.active {
+  display: block;
+  opacity: 1;
+  transform: translateX(0);
+}
+/* ═══ HEADER ═══ */
+#header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--safe-top) + var(--header-h));
+  padding-top: var(--safe-top);
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 10px;
+  padding-left: 20px;
+  padding-right: 20px;
+  z-index: 99;
+}
+@media (prefers-color-scheme: dark) {
+  #header { background: rgba(0,0,0,0.88); }
+}
+#header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.header-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+.header-action {
+  font-size: 17px;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px;
+  font-weight: 400;
+  border: none;
+  background: none;
+}
+/* ═══ CARDS ═══ */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.card-sm {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+.card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+/* ═══ SECTION LABEL ═══ */
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 20px 0 8px;
+}
+/* ═══ STAT CARD ═══ */
+.stat {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.stat-label { font-size: 12px; color: var(--text3); font-weight: 500; margin-bottom: 4px; }
+.stat-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+/* ═══ PROGRESS ═══ */
+.progress-bar {
+  height: 6px;
+  background: var(--surface3);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+/* ═══ BADGES ═══ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-blue { background: var(--accent-soft); color: var(--accent); }
+.badge-green { background: var(--green-soft); color: var(--green); }
+.badge-orange { background: var(--orange-soft); color: var(--orange); }
+.badge-red { background: var(--red-soft); color: var(--red); }
+.badge-purple { background: var(--purple-soft); color: var(--purple); }
+.badge-gray { background: var(--surface3); color: var(--text3); }
+/* ═══ INPUTS & FORMS ═══ */
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--transition);
+  -webkit-appearance: none;
+}
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--text4); }
+textarea.input { resize: none; min-height: 80px; line-height: 1.5; }
+select.input { cursor: pointer; }
+.input-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 6px;
+  display: block;
+}
+.input-group { margin-bottom: 14px; }
+/* ═══ BUTTONS ═══ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  -webkit-user-select: none; user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: #fff; width: 100%; }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-ghost {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: var(--radius-xs); }
+/* ═══ LIST ITEMS ═══ */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; padding-bottom: 0; }
+.list-item:first-child { padding-top: 0; }
+/* ═══ CIRCLE CHECK ═══ */
+.check-circle {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.check-circle.done {
+  background: var(--green);
+  border-color: var(--green);
+}
+.check-circle svg { width: 14px; height: 14px; stroke: white; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s; }
+.check-circle.done svg { opacity: 1; }
+/* ═══ MODAL / SHEET ═══ */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+}
+.sheet-overlay.open { display: flex; }
+.sheet {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 0 20px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--surface3);
+  border-radius: 99px;
+  margin: 12px auto 16px;
+}
+.sheet-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-align: center;
+}
+/* ═══ FLOATING ACTION ═══ */
+#fab {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  right: 20px;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,122,255,0.4);
+  cursor: pointer;
+  z-index: 150;
+  border: none;
+  font-size: 28px;
+  font-weight: 300;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#fab:active { transform: scale(0.93); box-shadow: 0 2px 12px rgba(0,122,255,0.3); }
+.fab-menu {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 80px);
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 149;
+  align-items: flex-end;
+  display: none;
+}
+.fab-menu.open { display: flex; }
+.fab-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 99px;
+  padding: 10px 16px 10px 14px;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+.fab-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+/* ═══ EMOJI MOOD ═══ */
+.mood-grid {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+.mood-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 22px;
+}
+.mood-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+.mood-label { font-size: 10px; color: var(--text3); font-weight: 500; }
+/* ═══ CHART CANVAS ═══ */
+.mini-chart { width: 100%; height: 80px; display: block; }
+/* ═══ TAG PILL ═══ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.12s;
+}
+.tag.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+/* ═══ EMPTY STATE ═══ */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: var(--text3);
+  text-align: center;
+  gap: 8px;
+}
+.empty-icon { font-size: 40px; margin-bottom: 4px; line-height: 1; }
+.empty-text { font-size: 15px; font-weight: 500; color: var(--text3); }
+.empty-sub { font-size: 13px; color: var(--text4); }
+/* ═══ SWIPE DELETE ═══ */
+.swipeable { position: relative; overflow: hidden; }
+.swipe-actions {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  transform: translateX(100%);
+  transition: transform 0.2s;
+}
+.swipe-del {
+  background: var(--red);
+  color: white;
+  padding: 0 20px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+/* ═══ TOGGLE ═══ */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.toggle {
+  width: 50px; height: 28px;
+  background: var(--surface3);
+  border-radius: 99px;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s;
+}
+.toggle.on { background: var(--green); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 24px; height: 24px;
+  background: white;
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: left 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle.on::after { left: 24px; }
+/* ═══ DATE CHIP ═══ */
+.date-chip {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+/* ═══ WEEK GRID ═══ */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.week-day-label { font-size: 9px; color: var(--text3); font-weight: 500; text-transform: uppercase; }
+.week-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: var(--text4);
+}
+.week-dot.done { background: var(--green); color: white; }
+.week-dot.today { border: 2px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+.week-dot.done.today { background: var(--green); border-color: var(--green); color: white; }
+/* ═══ NOTE CARD ═══ */
+.note-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+  position: relative;
+  cursor: pointer;
+}
+.note-card.pinned::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--yellow);
+  border-radius: 3px 0 0 3px;
+}
+.note-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.note-preview { font-size: 13px; color: var(--text3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* ═══ GOAL RING ═══ */
+.goal-ring-wrap { display: flex; align-items: center; gap: 16px; }
+.goal-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+.goal-ring svg { transform: rotate(-90deg); }
+.goal-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+/* ═══ GYM RECORD ═══ */
+.set-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.set-row:last-of-type { border-bottom: none; }
+.set-header { color: var(--text3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+/* ═══ ANALYTICS RING ═══ */
+.analytics-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.analytics-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+/* ═══ JOURNAL ═══ */
+.journal-entry {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.journal-date { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.journal-mood { font-size: 18px; margin-bottom: 6px; }
+.journal-text { font-size: 14px; color: var(--text2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* scroll fix */
+.page > * { -webkit-user-select: none; user-select: none; }
+.page input, .page textarea, .page select { -webkit-user-select: auto; user-select: auto; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <div id="header">
+    <div id="header-content">
+      <span class="header-title" id="header-title">Clarity</span>
+      <button class="header-action" id="header-action" onclick="headerAction()">+</button>
+    </div>
+  </div>
+
+  <!-- Pages -->
+  <div id="pages">
+    <!-- ═══════════════════════════ HOME ═══════════════════════════ -->
+    <div class="page active" id="page-home">
+      <div style="padding-top:8px"></div>
+      <!-- Greeting -->
+      <div class="card" style="background:linear-gradient(135deg,#007aff 0%,#5856d6 100%);color:white;">
+        <div style="font-size:13px;opacity:0.85;margin-bottom:2px" id="home-greeting"></div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px" id="home-date"></div>
+        <div style="font-size:13px;opacity:0.75;margin-top:4px" id="home-sub"></div>
+      </div>
+
+      <!-- Quick stats grid -->
+      <div class="card-row">
+        <div class="stat" onclick="goTo('tasks')">
+          <div class="stat-label">Tasks today</div>
+          <div class="stat-value" id="dash-tasks" style="color:var(--accent)">—</div>
+          <div class="stat-sub">tap to view</div>
+        </div>
+        <div class="stat" onclick="goTo('habits')">
+          <div class="stat-label">Habits done</div>
+          <div class="stat-value" id="dash-habits" style="color:var(--green)">—</div>
+          <div class="stat-sub">today</div>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="stat" onclick="goTo('goals')">
+          <div class="stat-label">Avg goal</div>
+          <div class="stat-value" id="dash-goals" style="color:var(--purple)">—</div>
+          <div class="stat-sub">progress</div>
+        </div>
+        <div class="stat" onclick="goTo('gym')">
+          <div class="stat-label">Gym streak</div>
+          <div class="stat-value" id="dash-gym" style="color:var(--orange)">—</div>
+          <div class="stat-sub">sessions</div>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="stat" onclick="goTo('notes')">
+          <div class="stat-label">Notes</div>
+          <div class="stat-value" id="dash-notes" style="color:var(--teal)">—</div>
+          <div class="stat-sub">saved</div>
+        </div>
+        <div class="stat" onclick="goTo('analytics')">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="dash-score" style="color:var(--pink)">—</div>
+          <div class="stat-sub">this week</div>
+        </div>
+      </div>
+
+      <!-- Today's habits preview -->
+      <div class="section-label">Today's Habits</div>
+      <div class="card" id="home-habits-preview">
+        <div class="empty"><div class="empty-text">No habits yet</div><div class="empty-sub">Add habits to track daily</div></div>
+      </div>
+
+      <!-- Quick tasks -->
+      <div class="section-label">Pending Tasks</div>
+      <div class="card" id="home-tasks-preview">
+        <div class="empty"><div class="empty-text">No pending tasks</div></div>
+      </div>
+
+      <!-- Top goal -->
+      <div class="section-label">Top Goal</div>
+      <div class="card" id="home-goal-preview">
+        <div class="empty"><div class="empty-text">No goals yet</div></div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+
+    <!-- ═══════════════════════════ TASKS ═══════════════════════════ -->
+    <div class="page" id="page-tasks">
+      <div style="padding-top:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="task-filter-row">
+        <span class="tag active" onclick="filterTasks('all',this)">All</span>
+        <span class="tag" onclick="filterTasks('today',this)">Today</span>
+        <span class="tag" onclick="filterTasks('high',this)">🔴 High</span>
+        <span class="tag" onclick="filterTasks('medium',this)">🟡 Med</span>
+        <span class="tag" onclick="filterTasks('low',this)">🟢 Low</span>
+        <span class="tag" onclick="filterTasks('done',this)">Done</span>
+      </div>
+      <div id="tasks-list"></div>
+    </div>
+
+    <!-- ═══════════════════════════ HABITS ═══════════════════════════ -->
+    <div class="page" id="page-habits">
+      <div style="padding-top:8px"></div>
+      <!-- Week view -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+          <span style="font-size:14px;font-weight:600">This Week</span>
+          <span class="badge badge-green" id="habit-week-pct">0%</span>
+        </div>
+        <div class="week-grid" id="habit-week-grid"></div>
+      </div>
+      <div id="habits-list"></div>
+    </div>
+
+    <!-- ═══════════════════════════ NOTES ═══════════════════════════ -->
+    <div class="page" id="page-notes">
+      <div style="padding-top:8px"></div>
+      <input class="input" type="search" placeholder="Search notes…" id="note-search" oninput="renderNotes()" style="margin-bottom:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="notes-cat-row"></div>
+      <div id="notes-list"></div>
+    </div>
+
+    <!-- ═══════════════════════════ GOALS ═══════════════════════════ -->
+    <div class="page" id="page-goals">
+      <div style="padding-top:8px"></div>
+      <div id="goals-list"></div>
+    </div>
+
+    <!-- ═══════════════════════════ GYM ═══════════════════════════ -->
+    <div class="page" id="page-gym">
+      <div style="padding-top:8px"></div>
+      <div class="card-row">
+        <div class="stat">
+          <div class="stat-label">This week</div>
+          <div class="stat-value" id="gym-week-count" style="color:var(--orange)">0</div>
+          <div class="stat-sub">sessions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total logs</div>
+          <div class="stat-value" id="gym-total" style="color:var(--accent)">0</div>
+          <div class="stat-sub">exercises</div>
+        </div>
+      </div>
+      <div id="gym-list"></div>
+    </div>
+
+    <!-- ═══════════════════════════ MORE ═══════════════════════════ -->
+    <div class="page" id="page-more">
+      <div style="padding-top:8px"></div>
+      <div class="card-row">
+        <div class="stat" onclick="goTo('notes')" style="cursor:pointer">
+          <div style="font-size:24px;margin-bottom:4px">📝</div>
+          <div style="font-size:14px;font-weight:600">Notes</div>
+          <div class="stat-sub">View all</div>
+        </div>
+        <div class="stat" onclick="document.getElementById('analytics').scrollIntoView({behavior:'smooth'})" style="cursor:pointer">
+          <div style="font-size:24px;margin-bottom:4px">📊</div>
+          <div style="font-size:14px;font-weight:600">Analytics</div>
+          <div class="stat-sub">Weekly report</div>
+        </div>
+      </div>
+      <!-- Journal section -->
+      <div class="section-label">Journal</div>
+      <div id="journal-list"></div>
+      <button class="btn btn-ghost" onclick="openJournalSheet()" style="margin-bottom:20px;width:100%">+ New Journal Entry</button>
+
+      <!-- Analytics section -->
+      <div class="section-label" id="analytics">Analytics</div>
+      <div id="analytics-section"></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav id="nav">
+    <button class="nav-item active" onclick="goTo('home')" id="nav-home">
+      <svg viewBox="0 0 24 24"><path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/><path d="M3 12v9h5v-5h2v5h6v-9"/></svg>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" onclick="goTo('tasks')" id="nav-tasks">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><path d="M8 14l2 2 4-4"/></svg>
+      <span class="nav-label">Tasks</span>
+    </button>
+    <button class="nav-item" onclick="goTo('habits')" id="nav-habits">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg>
+      <span class="nav-label">Habits</span>
+    </button>
+    <button class="nav-item" onclick="goTo('goals')" id="nav-goals">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span class="nav-label">Goals</span>
+    </button>
+    <button class="nav-item" onclick="goTo('gym')" id="nav-gym">
+      <svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M2 8h4M18 8h4M2 16h4M18 16h4"/></svg>
+      <span class="nav-label">Gym</span>
+    </button>
+    <button class="nav-item" onclick="goTo('more')" id="nav-more">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-label">More</span>
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button id="fab" onclick="toggleFab()">+</button>
+  <div class="fab-menu" id="fab-menu">
+    <button class="fab-option" onclick="closeFab();openTaskSheet()"><span class="fab-dot" style="background:var(--accent)"></span>New Task</button>
+    <button class="fab-option" onclick="closeFab();openNoteSheet()"><span class="fab-dot" style="background:var(--teal)"></span>New Note</button>
+    <button class="fab-option" onclick="closeFab();openGymSheet()"><span class="fab-dot" style="background:var(--orange)"></span>Log Workout</button>
+    <button class="fab-option" onclick="closeFab();openHabitSheet()"><span class="fab-dot" style="background:var(--green)"></span>New Habit</button>
+    <button class="fab-option" onclick="closeFab();openGoalSheet()"><span class="fab-dot" style="background:var(--purple)"></span>New Goal</button>
+  </div>
+
+  <!-- ═══ TASK SHEET ═══ -->
+  <div class="sheet-overlay" id="task-sheet" onclick="e=>e.target===this&&closeSheet('task-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="task-sheet-title">New Task</div>
+      <input type="hidden" id="task-edit-id">
+      <div class="input-group">
+        <label class="input-label">Task name</label>
+        <input class="input" id="task-name" placeholder="What needs to be done?" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Priority</label>
+        <select class="input" id="task-priority">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Due date (optional)</label>
+        <input class="input" id="task-due" type="date">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Notes (optional)</label>
+        <textarea class="input" id="task-notes" placeholder="Any details…" style="min-height:60px"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ NOTE SHEET ═══ -->
+  <div class="sheet-overlay" id="note-sheet" onclick="e=>e.target===this&&closeSheet('note-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="note-sheet-title">New Note</div>
+      <input type="hidden" id="note-edit-id">
+      <div class="input-group">
+        <label class="input-label">Title</label>
+        <input class="input" id="note-title-inp" placeholder="Note title" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Category</label>
+        <select class="input" id="note-category">
+          <option value="general">📄 General</option>
+          <option value="work">💼 Work</option>
+          <option value="personal">👤 Personal</option>
+          <option value="ideas">💡 Ideas</option>
+          <option value="health">❤️ Health</option>
+          <option value="finance">💰 Finance</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Content</label>
+        <textarea class="input" id="note-content" placeholder="Write your note…" style="min-height:120px"></textarea>
+      </div>
+      <div class="toggle-row" style="margin-bottom:16px">
+        <span style="font-size:14px;font-weight:500">📌 Pin this note</span>
+        <button class="toggle" id="note-pin-toggle" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ HABIT SHEET ═══ -->
+  <div class="sheet-overlay" id="habit-sheet" onclick="e=>e.target===this&&closeSheet('habit-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">New Habit</div>
+      <div class="input-group">
+        <label class="input-label">Habit name</label>
+        <input class="input" id="habit-name" placeholder="e.g. Morning walk, Read 20 mins…" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Icon (emoji)</label>
+        <input class="input" id="habit-icon" placeholder="e.g. 🏃 💧 📚" type="text" maxlength="4">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Color</label>
+        <select class="input" id="habit-color">
+          <option value="accent">Blue</option>
+          <option value="green">Green</option>
+          <option value="orange">Orange</option>
+          <option value="purple">Purple</option>
+          <option value="red">Red</option>
+          <option value="teal">Teal</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="saveHabit()">Add Habit</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ GOAL SHEET ═══ -->
+  <div class="sheet-overlay" id="goal-sheet" onclick="e=>e.target===this&&closeSheet('goal-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="goal-sheet-title">New Goal</div>
+      <input type="hidden" id="goal-edit-id">
+      <div class="input-group">
+        <label class="input-label">Goal title</label>
+        <input class="input" id="goal-title-inp" placeholder="e.g. Reach 65 kg, Save ₹1 Lakh…" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Category</label>
+        <select class="input" id="goal-category">
+          <option value="weight">⚖️ Weight</option>
+          <option value="finance">💰 Finance</option>
+          <option value="learning">📚 Learning</option>
+          <option value="career">🚀 Career</option>
+          <option value="personal">🌟 Personal</option>
+          <option value="fitness">💪 Fitness</option>
+          <option value="health">❤️ Health</option>
+        </select>
+      </div>
+      <div class="card-row" style="margin-bottom:0">
+        <div class="input-group" style="margin-bottom:0">
+          <label class="input-label">Current value</label>
+          <input class="input" id="goal-current" placeholder="55.5" type="number" step="any">
+        </div>
+        <div class="input-group" style="margin-bottom:0">
+          <label class="input-label">Target value</label>
+          <input class="input" id="goal-target" placeholder="65" type="number" step="any">
+        </div>
+      </div>
+      <div class="input-group" style="margin-top:14px">
+        <label class="input-label">Unit (kg, ₹, hours, %…)</label>
+        <input class="input" id="goal-unit" placeholder="kg" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Deadline</label>
+        <input class="input" id="goal-deadline" type="date">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Notes / Plan</label>
+        <textarea class="input" id="goal-notes" placeholder="How will you achieve this?" style="min-height:60px"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ GOAL UPDATE SHEET ═══ -->
+  <div class="sheet-overlay" id="goal-update-sheet" onclick="e=>e.target===this&&closeSheet('goal-update-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Update Progress</div>
+      <input type="hidden" id="goal-update-id">
+      <div class="input-group">
+        <label class="input-label" id="goal-update-label">New current value</label>
+        <input class="input" id="goal-update-value" type="number" step="any" placeholder="Enter current value">
+      </div>
+      <button class="btn btn-primary" onclick="updateGoalProgress()">Update</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ GYM SHEET ═══ -->
+  <div class="sheet-overlay" id="gym-sheet" onclick="e=>e.target===this&&closeSheet('gym-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Log Workout</div>
+      <div class="input-group">
+        <label class="input-label">Exercise name</label>
+        <input class="input" id="gym-exercise" placeholder="e.g. Bench Press, Squats…" type="text">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Muscle group</label>
+        <select class="input" id="gym-muscle">
+          <option>Chest</option><option>Back</option><option>Legs</option>
+          <option>Shoulders</option><option>Arms</option><option>Core</option><option>Full Body</option><option>Cardio</option>
+        </select>
+      </div>
+      <div class="section-label" style="margin-top:4px">Sets</div>
+      <div id="gym-sets-container">
+        <div class="set-row">
+          <span class="set-header">Set</span><span class="set-header">Reps</span><span class="set-header">Weight</span><span></span>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px;margin-bottom:12px" onclick="addSetRow()">+ Add Set</button>
+      <div class="input-group">
+        <label class="input-label">Notes (optional)</label>
+        <input class="input" id="gym-notes" placeholder="How did it feel?" type="text">
+      </div>
+      <button class="btn btn-primary" onclick="saveGymEntry()">Save Workout</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ JOURNAL SHEET ═══ -->
+  <div class="sheet-overlay" id="journal-sheet" onclick="e=>e.target===this&&closeSheet('journal-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="journal-sheet-title">Today's Journal</div>
+      <input type="hidden" id="journal-edit-id">
+      <div class="input-group">
+        <label class="input-label">Mood</label>
+        <div class="mood-grid">
+          <div class="mood-btn" onclick="selectMood('😔','Rough')"><span>😔</span><span class="mood-label">Rough</span></div>
+          <div class="mood-btn" onclick="selectMood('😐','Okay')"><span>😐</span><span class="mood-label">Okay</span></div>
+          <div class="mood-btn" onclick="selectMood('🙂','Good')"><span>🙂</span><span class="mood-label">Good</span></div>
+          <div class="mood-btn" onclick="selectMood('😄','Great')"><span>😄</span><span class="mood-label">Great</span></div>
+          <div class="mood-btn" onclick="selectMood('🤩','Amazing')"><span>🤩</span><span class="mood-label">Amazing</span></div>
+        </div>
+        <input type="hidden" id="journal-mood" value="">
+      </div>
+      <div class="input-group">
+        <label class="input-label">What happened today?</label>
+        <textarea class="input" id="journal-text" placeholder="How was your day?…" style="min-height:80px"></textarea>
+      </div>
+      <div class="input-group">
+        <label class="input-label">🏆 Wins of the day</label>
+        <textarea class="input" id="journal-wins" placeholder="What went well?" style="min-height:60px"></textarea>
+      </div>
+      <div class="input-group">
+        <label class="input-label">💡 Lessons learned</label>
+        <textarea class="input" id="journal-lessons" placeholder="What did you learn?" style="min-height:60px"></textarea>
+      </div>
+      <div class="input-group">
+        <label class="input-label">🙏 Gratitude</label>
+        <input class="input" id="journal-gratitude" placeholder="One thing you're grateful for…" type="text">
+      </div>
+      <button class="btn btn-primary" onclick="saveJournal()">Save Entry</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ STATE & STORAGE ════════════════
+const DB_KEY = 'clarity_v1';
+let db = {
+  tasks: [], habits: [], habitLogs: {}, notes: [],
+  goals: [], gym: [], journal: []
+};
+
+function save() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      db = Object.assign(db, parsed);
+    }
+  } catch(e){}
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmt(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+function weekDates() {
+  const now = new Date();
+  const day = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((day+6)%7));
+  const dates = [];
+  for (let i=0;i<7;i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate()+i);
+    dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+  }
+  return dates;
+}
+
+// ═══════════════ NAVIGATION ════════════════
+let currentPage = 'home';
+const pages = ['home','tasks','habits','goals','gym','more'];
+const pageTitles = { home:'Clarity', tasks:'Tasks', habits:'Daily Habits', goals:'Goals', gym:'Gym Log', notes:'Notes', more:'More' };
+const headerActions = {
+  tasks: () => openTaskSheet(),
+  habits: () => openHabitSheet(),
+  goals: () => openGoalSheet(),
+  gym: () => openGymSheet(),
+  notes: () => openNoteSheet(),
+  more: () => openJournalSheet(),
+};
+
+function goTo(page) {
+  if (page === 'analytics') { activatePage('more'); return; }
+  activatePage(page);
+}
+
+function activatePage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  const pageEl = document.getElementById(`page-${page}`);
+  if (pageEl) {
+    pageEl.classList.add('active');
+    pageEl.scrollTop = 0;
+  }
+  // For notes page, highlight "more" nav item since there's no nav-notes
+  const navTarget = page === 'notes' ? 'more' : page;
+  const navEl = document.getElementById(`nav-${navTarget}`);
+  if (navEl) navEl.classList.add('active');
+  
+  currentPage = page;
+  document.getElementById('header-title').textContent = pageTitles[page] || 'Clarity';
+  
+  const actionBtn = document.getElementById('header-action');
+  if (headerActions[page]) {
+    actionBtn.textContent = '+';
+    actionBtn.style.display = '';
+  } else {
+    actionBtn.style.display = 'none';
+  }
+  
+  renderPage(page);
+}
+
+function headerAction() {
+  if (headerActions[currentPage]) headerActions[currentPage]();
+}
+
+function renderPage(page) {
+  if (page === 'home') renderHome();
+  if (page === 'tasks') renderTasks();
+  if (page === 'habits') renderHabits();
+  if (page === 'notes') renderNotes();
+  if (page === 'goals') renderGoals();
+  if (page === 'gym') renderGym();
+  if (page === 'more') { renderJournal(); renderAnalytics(); }
+}
+
+// ═══════════════ FAB ════════════════
+let fabOpen = false;
+function toggleFab() {
+  fabOpen = !fabOpen;
+  document.getElementById('fab').textContent = fabOpen ? '✕' : '+';
+  document.getElementById('fab-menu').classList.toggle('open', fabOpen);
+}
+function closeFab() {
+  fabOpen = false;
+  document.getElementById('fab').textContent = '+';
+  document.getElementById('fab-menu').classList.remove('open');
+}
+
+// ═══════════════ SHEETS ════════════════
+function openSheet(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'flex'; setTimeout(()=>el.classList.add('open'),10); }
+}
+function closeSheet(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('open'); setTimeout(()=>el.style.display='',300); }
+}
+document.addEventListener('click', e => {
+  const overlays = document.querySelectorAll('.sheet-overlay.open');
+  overlays.forEach(o => { if(e.target===o) closeSheet(o.id); });
+});
+
+// ═══════════════ HOME ════════════════
+function renderHome() {
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('home-greeting').textContent = greet;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('home-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+  
+  const td = today();
+  const pendingTasks = db.tasks.filter(t=>!t.done);
+  const todayHabits = db.habits;
+  const doneToday = todayHabits.filter(h=>db.habitLogs[h.id]&&db.habitLogs[h.id].includes(td));
+  const habStr = todayHabits.length ? `${doneToday.length}/${todayHabits.length}` : '—';
+  document.getElementById('dash-tasks').textContent = pendingTasks.length || '0';
+  document.getElementById('dash-habits').textContent = habStr;
+  const avgGoal = db.goals.length ? Math.round(db.goals.reduce((a,g)=>{
+    const s = g.startValue || 0;
+    const pct = g.target !== s ? Math.round(Math.max(0,Math.min(100,(g.current-s)/(g.target-s)*100))) : 100;
+    return a+pct;
+  },0)/db.goals.length) : null;
+  document.getElementById('dash-goals').textContent = avgGoal !== null ? avgGoal+'%' : '—';
+  document.getElementById('dash-gym').textContent = db.gym.length;
+  document.getElementById('dash-notes').textContent = db.notes.length;
+  document.getElementById('dash-score').textContent = calcWeeklyScore()+'%';
+  document.getElementById('home-sub').textContent = now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'});
+  
+  // Habits preview
+  const habEl = document.getElementById('home-habits-preview');
+  if (!db.habits.length) {
+    habEl.innerHTML = '<div class="empty"><div class="empty-text">No habits yet</div><div class="empty-sub">Go to Habits to add them</div></div>';
+  } else {
+    const pct = todayHabits.length ? Math.round(doneToday.length/todayHabits.length*100) : 0;
+    habEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:14px;font-weight:600">${doneToday.length} of ${todayHabits.length} done</span>
+        <span class="badge ${pct===100?'badge-green':'badge-blue'}">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--green)':'var(--accent)'}"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        ${db.habits.slice(0,5).map(h=>{
+          const done = db.habitLogs[h.id]&&db.habitLogs[h.id].includes(td);
+          return `<div style="display:flex;align-items:center;gap:6px;font-size:13px;color:${done?'var(--green)':'var(--text2)'};opacity:${done?1:0.6}">
+            <span>${h.icon||'●'}</span><span>${h.name}</span>${done?'<span style="color:var(--green)">✓</span>':''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+  
+  // Tasks preview
+  const taskEl = document.getElementById('home-tasks-preview');
+  const urgent = db.tasks.filter(t=>!t.done).slice(0,3);
+  if (!urgent.length) {
+    taskEl.innerHTML = '<div class="empty"><div class="empty-text">All clear! 🎉</div></div>';
+  } else {
+    taskEl.innerHTML = urgent.map(t=>`
+      <div class="list-item" onclick="goTo('tasks')">
+        <div class="check-circle ${t.done?'done':''}" onclick="event.stopPropagation();toggleTask('${t.id}')">
+          <svg viewBox="0 0 14 14"><polyline points="2.5,7 5.5,10 11.5,4"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+          ${t.due?`<div class="date-chip" style="margin-top:3px">${fmt(t.due)}</div>`:''}
+        </div>
+        <span class="badge ${t.priority==='high'?'badge-red':t.priority==='low'?'badge-green':'badge-orange'}" style="font-size:11px">${t.priority}</span>
+      </div>
+    `).join('');
+  }
+  
+  // Top goal preview
+  const goalEl = document.getElementById('home-goal-preview');
+  const topGoal = db.goals[0];
+  if (!topGoal) {
+    goalEl.innerHTML = '<div class="empty"><div class="empty-text">Add your first goal</div></div>';
+  } else {
+    const s = topGoal.startValue || 0;
+    const pct = topGoal.target !== s ? Math.round(Math.max(0,Math.min(100,(topGoal.current-s)/(topGoal.target-s)*100))) : 100;
+    const catColor = goalCatColor(topGoal.category);
+    goalEl.innerHTML = `
+      <div onclick="goTo('goals')">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:15px;font-weight:600">${topGoal.title}</span>
+          <span class="badge" style="background:${catColor.soft};color:${catColor.color}">${goalCatEmoji(topGoal.category)} ${topGoal.category}</span>
+        </div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:8px">${topGoal.current} / ${topGoal.target} ${topGoal.unit||''}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${catColor.color}"></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right">${pct}% complete</div>
+      </div>
+    `;
+  }
+}
+
+// ═══════════════ TASKS ════════════════
+let taskFilter = 'all';
+function openTaskSheet(editId) {
+  document.getElementById('task-edit-id').value = '';
+  document.getElementById('task-name').value = '';
+  document.getElementById('task-priority').value = 'medium';
+  document.getElementById('task-due').value = '';
+  document.getElementById('task-notes').value = '';
+  document.getElementById('task-sheet-title').textContent = 'New Task';
+  if (editId) {
+    const t = db.tasks.find(x=>x.id===editId);
+    if (t) {
+      document.getElementById('task-edit-id').value = editId;
+      document.getElementById('task-name').value = t.name;
+      document.getElementById('task-priority').value = t.priority;
+      document.getElementById('task-due').value = t.due||'';
+      document.getElementById('task-notes').value = t.notes||'';
+      document.getElementById('task-sheet-title').textContent = 'Edit Task';
+    }
+  }
+  openSheet('task-sheet');
+  setTimeout(()=>document.getElementById('task-name').focus(),300);
+}
+function saveTask() {
+  const name = document.getElementById('task-name').value.trim();
+  if (!name) return alert('Enter a task name');
+  const id = document.getElementById('task-edit-id').value;
+  const task = {
+    id: id||uid(), name,
+    priority: document.getElementById('task-priority').value,
+    due: document.getElementById('task-due').value,
+    notes: document.getElementById('task-notes').value.trim(),
+    done: false, created: today()
+  };
+  if (id) {
+    const idx = db.tasks.findIndex(t=>t.id===id);
+    if (idx>-1) { task.done = db.tasks[idx].done; db.tasks[idx]=task; }
+  } else {
+    db.tasks.unshift(task);
+  }
+  save(); closeSheet('task-sheet'); renderPage(currentPage);
+}
+function toggleTask(id) {
+  const t = db.tasks.find(x=>x.id===id);
+  if (t) { t.done = !t.done; save(); renderPage(currentPage); }
+}
+function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  db.tasks = db.tasks.filter(t=>t.id!==id);
+  save(); renderTasks();
+}
+function filterTasks(f, el) {
+  taskFilter = f;
+  document.querySelectorAll('#task-filter-row .tag').forEach(t=>t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTasks();
+}
+function renderTasks() {
+  const td = today();
+  let tasks = [...db.tasks];
+  if (taskFilter==='today') tasks = tasks.filter(t=>t.due===td);
+  else if (taskFilter==='high') tasks = tasks.filter(t=>t.priority==='high');
+  else if (taskFilter==='medium') tasks = tasks.filter(t=>t.priority==='medium');
+  else if (taskFilter==='low') tasks = tasks.filter(t=>t.priority==='low');
+  else if (taskFilter==='done') tasks = tasks.filter(t=>t.done);
+  else tasks = tasks.filter(t=>!t.done);
+  
+  const el = document.getElementById('tasks-list');
+  if (!tasks.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">✅</div><div class="empty-text">No tasks here</div></div></div>';
+    return;
+  }
+  // Sort: high > medium > low, then by due date
+  const pri = {high:0,medium:1,low:2};
+  tasks.sort((a,b)=>(pri[a.priority]||1)-(pri[b.priority]||1));
+  
+  el.innerHTML = tasks.map(t=>`
+    <div class="card-sm" style="${t.done?'opacity:0.6':''}">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="check-circle ${t.done?'done':''}" onclick="toggleTask('${t.id}')">
+          <svg viewBox="0 0 14 14"><polyline points="2.5,7 5.5,10 11.5,4"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:500;${t.done?'text-decoration:line-through;color:var(--text3)':''}">${t.name}</div>
+          ${t.notes?`<div style="font-size:13px;color:var(--text3);margin-top:2px">${t.notes}</div>`:''}
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+            <span class="badge ${t.priority==='high'?'badge-red':t.priority==='low'?'badge-green':'badge-orange'}">${t.priority==='high'?'🔴':t.priority==='low'?'🟢':'🟡'} ${t.priority}</span>
+            ${t.due?`<span class="date-chip">📅 ${fmt(t.due)}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <button class="btn btn-ghost btn-sm" onclick="openTaskSheet('${t.id}')">Edit</button>
+          <button class="btn btn-sm" style="background:var(--red-soft);color:var(--red)" onclick="deleteTask('${t.id}')">Del</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ HABITS ════════════════
+function openHabitSheet() {
+  document.getElementById('habit-name').value='';
+  document.getElementById('habit-icon').value='';
+  document.getElementById('habit-color').value='accent';
+  openSheet('habit-sheet');
+  setTimeout(()=>document.getElementById('habit-name').focus(),300);
+}
+function saveHabit() {
+  const name = document.getElementById('habit-name').value.trim();
+  if (!name) return alert('Enter habit name');
+  db.habits.push({
+    id: uid(), name,
+    icon: document.getElementById('habit-icon').value.trim()||'●',
+    color: document.getElementById('habit-color').value,
+    created: today()
+  });
+  save(); closeSheet('habit-sheet'); renderHabits();
+}
+function toggleHabit(id) {
+  const td = today();
+  if (!db.habitLogs[id]) db.habitLogs[id]=[];
+  const idx = db.habitLogs[id].indexOf(td);
+  if (idx>-1) db.habitLogs[id].splice(idx,1);
+  else db.habitLogs[id].push(td);
+  save(); renderHabits(); renderHome();
+}
+function deleteHabit(id) {
+  if (!confirm('Delete this habit?')) return;
+  db.habits = db.habits.filter(h=>h.id!==id);
+  delete db.habitLogs[id];
+  save(); renderHabits();
+}
+function renderHabits() {
+  const td = today();
+  const wDates = weekDates();
+  const wLabels = ['M','T','W','T','F','S','S'];
+  
+  // Week progress
+  const total = db.habits.length * 7;
+  let done = 0;
+  db.habits.forEach(h=>{
+    wDates.forEach(d=>{
+      if(db.habitLogs[h.id]&&db.habitLogs[h.id].includes(d)) done++;
+    });
+  });
+  const wPct = total>0?Math.round(done/total*100):0;
+  document.getElementById('habit-week-pct').textContent = wPct+'%';
+  
+  // Week grid (based on all habits combined)
+  const wg = document.getElementById('habit-week-grid');
+  wg.innerHTML = wDates.map((d,i)=>{
+    const dayDone = db.habits.filter(h=>db.habitLogs[h.id]&&db.habitLogs[h.id].includes(d)).length;
+    const isToday = d===td;
+    const allDone = db.habits.length>0 && dayDone===db.habits.length;
+    return `<div class="week-day">
+      <span class="week-day-label">${wLabels[i]}</span>
+      <div class="week-dot ${allDone?'done':''} ${isToday?'today':''}" title="${dayDone}/${db.habits.length}">${db.habits.length?dayDone:''}</div>
+    </div>`;
+  }).join('');
+  
+  const el = document.getElementById('habits-list');
+  if (!db.habits.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">🔄</div><div class="empty-text">No habits yet</div><div class="empty-sub">Tap + to create your first habit</div></div></div>';
+    return;
+  }
+  
+  // Streak calc
+  function getStreak(hid) {
+    const logs = db.habitLogs[hid]||[];
+    let s = 0, d = new Date();
+    while(true) {
+      const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if(logs.includes(ds)) { s++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    return s;
+  }
+  
+  el.innerHTML = '<div class="section-label">Today\'s Habits</div>' + db.habits.map(h=>{
+    const logs = db.habitLogs[h.id]||[];
+    const doneToday = logs.includes(td);
+    const streak = getStreak(h.id);
+    const colorVar = `var(--${h.color})`;
+    return `<div class="card-sm">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--${h.color}-soft,var(--accent-soft));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${h.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600;${doneToday?'color:var(--green)':''}">${h.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">🔥 ${streak} day streak</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div class="check-circle ${doneToday?'done':''}" onclick="toggleHabit('${h.id}')" style="${doneToday?'':'border-color:'+colorVar}">
+            <svg viewBox="0 0 14 14"><polyline points="2.5,7 5.5,10 11.5,4"/></svg>
+          </div>
+          <button class="btn btn-sm" style="background:var(--red-soft);color:var(--red);padding:4px 8px;font-size:11px" onclick="deleteHabit('${h.id}')">×</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════ NOTES ════════════════
+let noteCatFilter = 'all';
+function openNoteSheet(editId) {
+  document.getElementById('note-edit-id').value='';
+  document.getElementById('note-title-inp').value='';
+  document.getElementById('note-content').value='';
+  document.getElementById('note-category').value='general';
+  document.getElementById('note-pin-toggle').classList.remove('on');
+  document.getElementById('note-sheet-title').textContent='New Note';
+  if (editId) {
+    const n = db.notes.find(x=>x.id===editId);
+    if (n) {
+      document.getElementById('note-edit-id').value=editId;
+      document.getElementById('note-title-inp').value=n.title||'';
+      document.getElementById('note-content').value=n.content||'';
+      document.getElementById('note-category').value=n.category||'general';
+      if(n.pinned) document.getElementById('note-pin-toggle').classList.add('on');
+      document.getElementById('note-sheet-title').textContent='Edit Note';
+    }
+  }
+  openSheet('note-sheet');
+  setTimeout(()=>document.getElementById('note-title-inp').focus(),300);
+}
+function saveNote() {
+  const title = document.getElementById('note-title-inp').value.trim();
+  const content = document.getElementById('note-content').value.trim();
+  if (!title&&!content) return alert('Add a title or content');
+  const id = document.getElementById('note-edit-id').value;
+  const note = {
+    id: id||uid(),
+    title: title||'Untitled',
+    content,
+    category: document.getElementById('note-category').value,
+    pinned: document.getElementById('note-pin-toggle').classList.contains('on'),
+    updated: today()
+  };
+  if (id) {
+    const idx = db.notes.findIndex(n=>n.id===id);
+    if(idx>-1) db.notes[idx]=note;
+  } else {
+    db.notes.unshift(note);
+  }
+  save(); closeSheet('note-sheet'); renderNotes();
+}
+function deleteNote(id) {
+  if (!confirm('Delete this note?')) return;
+  db.notes = db.notes.filter(n=>n.id!==id);
+  save(); renderNotes();
+}
+function pinNote(id) {
+  const n = db.notes.find(x=>x.id===id);
+  if (n) { n.pinned=!n.pinned; save(); renderNotes(); }
+}
+function renderNotes() {
+  // Category filter chips
+  const cats = [...new Set(db.notes.map(n=>n.category))];
+  const catRow = document.getElementById('notes-cat-row');
+  const catEmojis = {general:'📄',work:'💼',personal:'👤',ideas:'💡',health:'❤️',finance:'💰'};
+  catRow.innerHTML = `<span class="tag ${noteCatFilter==='all'?'active':''}" onclick="setNoteCat('all',this)">All</span>` +
+    cats.map(c=>`<span class="tag ${noteCatFilter===c?'active':''}" onclick="setNoteCat('${c}',this)">${catEmojis[c]||'📄'} ${c}</span>`).join('');
+  
+  const q = (document.getElementById('note-search').value||'').toLowerCase();
+  let notes = [...db.notes];
+  if (noteCatFilter!=='all') notes = notes.filter(n=>n.category===noteCatFilter);
+  if (q) notes = notes.filter(n=>(n.title+n.content).toLowerCase().includes(q));
+  
+  // Pinned first
+  notes.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  
+  const el = document.getElementById('notes-list');
+  if (!notes.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">No notes yet</div><div class="empty-sub">Tap + to create one</div></div></div>';
+    return;
+  }
+  el.innerHTML = notes.map(n=>`
+    <div class="note-card ${n.pinned?'pinned':''}" onclick="openNoteSheet('${n.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div class="note-title">${n.pinned?'📌 ':''} ${n.title}</div>
+          <div class="note-preview">${n.content||'No content'}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0" onclick="event.stopPropagation()">
+          <button class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:var(--yellow-soft);color:var(--text2)" onclick="pinNote('${n.id}')">${n.pinned?'Unpin':'Pin'}</button>
+          <button class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:var(--red-soft);color:var(--red)" onclick="deleteNote('${n.id}')">Del</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+        <span class="badge badge-gray" style="font-size:11px">${(catEmojis[n.category]||'📄')} ${n.category}</span>
+        <span style="font-size:11px;color:var(--text4)">${fmt(n.updated)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+function setNoteCat(cat, el) {
+  noteCatFilter = cat;
+  document.querySelectorAll('#notes-cat-row .tag').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderNotes();
+}
+
+// ═══════════════ GOALS ════════════════
+function goalCatColor(cat) {
+  const map = {
+    weight:{color:'var(--orange)',soft:'var(--orange-soft)'},
+    finance:{color:'var(--green)',soft:'var(--green-soft)'},
+    learning:{color:'var(--purple)',soft:'var(--purple-soft)'},
+    career:{color:'var(--accent)',soft:'var(--accent-soft)'},
+    personal:{color:'var(--pink)',soft:'var(--pink-soft)'},
+    fitness:{color:'var(--red)',soft:'var(--red-soft)'},
+    health:{color:'var(--teal)',soft:'var(--teal-soft)'},
+  };
+  return map[cat]||{color:'var(--accent)',soft:'var(--accent-soft)'};
+}
+function goalCatEmoji(cat) {
+  const map={weight:'⚖️',finance:'💰',learning:'📚',career:'🚀',personal:'🌟',fitness:'💪',health:'❤️'};
+  return map[cat]||'🎯';
+}
+function openGoalSheet(editId) {
+  document.getElementById('goal-edit-id').value='';
+  document.getElementById('goal-title-inp').value='';
+  document.getElementById('goal-category').value='personal';
+  document.getElementById('goal-current').value='';
+  document.getElementById('goal-target').value='';
+  document.getElementById('goal-unit').value='';
+  document.getElementById('goal-deadline').value='';
+  document.getElementById('goal-notes').value='';
+  document.getElementById('goal-sheet-title').textContent='New Goal';
+  if (editId) {
+    const g = db.goals.find(x=>x.id===editId);
+    if (g) {
+      document.getElementById('goal-edit-id').value=editId;
+      document.getElementById('goal-title-inp').value=g.title||'';
+      document.getElementById('goal-category').value=g.category||'personal';
+      document.getElementById('goal-current').value=g.current||'';
+      document.getElementById('goal-target').value=g.target||'';
+      document.getElementById('goal-unit').value=g.unit||'';
+      document.getElementById('goal-deadline').value=g.deadline||'';
+      document.getElementById('goal-notes').value=g.notes||'';
+      document.getElementById('goal-sheet-title').textContent='Edit Goal';
+    }
+  }
+  openSheet('goal-sheet');
+  setTimeout(()=>document.getElementById('goal-title-inp').focus(),300);
+}
+function saveGoal() {
+  const title = document.getElementById('goal-title-inp').value.trim();
+  if (!title) return alert('Enter goal title');
+  const current = parseFloat(document.getElementById('goal-current').value)||0;
+  const target = parseFloat(document.getElementById('goal-target').value)||100;
+  const id = document.getElementById('goal-edit-id').value;
+  const goal = {
+    id: id||uid(), title,
+    category: document.getElementById('goal-category').value,
+    startValue: current,
+    current, target,
+    unit: document.getElementById('goal-unit').value.trim(),
+    deadline: document.getElementById('goal-deadline').value,
+    notes: document.getElementById('goal-notes').value.trim(),
+    created: today(),
+    history: [{date:today(), value:current}]
+  };
+  if (id) {
+    const idx = db.goals.findIndex(g=>g.id===id);
+    if(idx>-1) { goal.startValue=db.goals[idx].startValue; goal.history=db.goals[idx].history||[]; db.goals[idx]=goal; }
+  } else {
+    db.goals.push(goal);
+  }
+  save(); closeSheet('goal-sheet'); renderGoals();
+}
+function openGoalUpdateSheet(id) {
+  const g = db.goals.find(x=>x.id===id);
+  if (!g) return;
+  document.getElementById('goal-update-id').value=id;
+  document.getElementById('goal-update-label').textContent=`Current ${g.unit||'value'} (was ${g.current})`;
+  document.getElementById('goal-update-value').value=g.current;
+  openSheet('goal-update-sheet');
+  setTimeout(()=>document.getElementById('goal-update-value').select(),300);
+}
+function updateGoalProgress() {
+  const id = document.getElementById('goal-update-id').value;
+  const val = parseFloat(document.getElementById('goal-update-value').value);
+  if (isNaN(val)) return alert('Enter a valid value');
+  const g = db.goals.find(x=>x.id===id);
+  if (!g) return;
+  g.current = val;
+  if (!g.history) g.history=[];
+  g.history.push({date:today(), value:val});
+  save(); closeSheet('goal-update-sheet'); renderGoals();
+}
+function deleteGoal(id) {
+  if (!confirm('Delete this goal?')) return;
+  db.goals = db.goals.filter(g=>g.id!==id);
+  save(); renderGoals();
+}
+function renderGoals() {
+  const el = document.getElementById('goals-list');
+  if (!db.goals.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">No goals yet</div><div class="empty-sub">Tap + to set your first goal</div></div></div>';
+    return;
+  }
+  el.innerHTML = db.goals.map(g=>{
+    const s = g.startValue||0;
+    const pct = g.target!==s ? Math.round(Math.max(0,Math.min(100,(g.current-s)/(g.target-s)*100))) : 100;
+    const c = goalCatColor(g.category);
+    const r = 28, circ = 2*Math.PI*r;
+    const dash = circ*(1-pct/100);
+    const daysLeft = g.deadline ? Math.ceil((new Date(g.deadline+' 00:00:00')-new Date())/(1000*60*60*24)) : null;
+    
+    // Mini sparkline
+    const hist = (g.history||[]).slice(-7);
+    let sparkline = '';
+    if (hist.length > 1) {
+      const minV = Math.min(...hist.map(h=>h.value));
+      const maxV = Math.max(...hist.map(h=>h.value));
+      const rng = maxV-minV||1;
+      const pts = hist.map((h,i)=>{
+        const x = i/(hist.length-1)*120;
+        const y = 30 - (h.value-minV)/rng*25;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      sparkline = `<svg viewBox="0 0 120 32" style="width:100%;height:32px;margin-top:8px">
+        <polyline points="${pts}" fill="none" stroke="${c.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${hist.map((h,i)=>{const x=i/(hist.length-1)*120;const y=30-(h.value-minV)/rng*25;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${c.color}"/>`;}).join('')}
+      </svg>`;
+    }
+    
+    return `<div class="card" style="border-left:3px solid ${c.color}">
+      <div class="goal-ring-wrap">
+        <div class="goal-ring">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--surface3)" stroke-width="6"/>
+            <circle cx="32" cy="32" r="${r}" fill="none" stroke="${c.color}" stroke-width="6"
+              stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dash.toFixed(2)}"
+              stroke-linecap="round" style="transition:stroke-dashoffset 0.6s"/>
+          </svg>
+          <div class="goal-ring-pct">${pct}%</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px">
+            <div style="font-size:15px;font-weight:700">${g.title}</div>
+            <span class="badge" style="background:${c.soft};color:${c.color};font-size:11px;flex-shrink:0">${goalCatEmoji(g.category)}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:4px">
+            ${g.current} → ${g.target} ${g.unit||''}
+          </div>
+          ${daysLeft!==null?`<div style="font-size:12px;color:${daysLeft<7?'var(--red)':'var(--text3)'}">📅 ${daysLeft>0?daysLeft+' days left':daysLeft===0?'Due today!':'Overdue!'}</div>`:''}
+        </div>
+      </div>
+      ${g.notes?`<div style="font-size:13px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border)">${g.notes}</div>`:''}
+      ${sparkline}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" style="flex:1;padding:10px" onclick="openGoalUpdateSheet('${g.id}')">Update Progress</button>
+        <button class="btn btn-ghost" style="padding:10px 14px" onclick="openGoalSheet('${g.id}')">Edit</button>
+        <button class="btn btn-sm" style="background:var(--red-soft);color:var(--red)" onclick="deleteGoal('${g.id}')">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════ GYM ════════════════
+let gymSets = [{reps:'',weight:''}];
+function openGymSheet() {
+  gymSets = [{reps:'',weight:''}];
+  document.getElementById('gym-exercise').value='';
+  document.getElementById('gym-notes').value='';
+  document.getElementById('gym-muscle').value='Chest';
+  renderGymSets();
+  openSheet('gym-sheet');
+  setTimeout(()=>document.getElementById('gym-exercise').focus(),300);
+}
+function addSetRow() {
+  gymSets.push({reps:'',weight:''});
+  renderGymSets();
+}
+function renderGymSets() {
+  const c = document.getElementById('gym-sets-container');
+  c.innerHTML = `<div class="set-row">
+    <span class="set-header">Set</span><span class="set-header">Reps</span><span class="set-header">Weight (kg)</span><span></span>
+  </div>` + gymSets.map((s,i)=>`
+    <div class="set-row">
+      <span style="font-size:14px;color:var(--text3)">#${i+1}</span>
+      <input class="input" type="number" placeholder="12" value="${s.reps}" oninput="gymSets[${i}].reps=this.value" style="padding:8px;font-size:14px">
+      <input class="input" type="number" placeholder="60" value="${s.weight}" oninput="gymSets[${i}].weight=this.value" style="padding:8px;font-size:14px">
+      <button onclick="removeSet(${i})" style="background:var(--red-soft);color:var(--red);border:none;border-radius:6px;padding:6px;font-size:14px;cursor:pointer">×</button>
+    </div>
+  `).join('');
+}
+function removeSet(i) {
+  if(gymSets.length<=1)return;
+  gymSets.splice(i,1);
+  renderGymSets();
+}
+function saveGymEntry() {
+  const exercise = document.getElementById('gym-exercise').value.trim();
+  if (!exercise) return alert('Enter exercise name');
+  const validSets = gymSets.filter(s=>s.reps||s.weight);
+  const entry = {
+    id: uid(),
+    exercise,
+    muscle: document.getElementById('gym-muscle').value,
+    sets: validSets,
+    notes: document.getElementById('gym-notes').value.trim(),
+    date: today()
+  };
+  db.gym.unshift(entry);
+  save(); closeSheet('gym-sheet'); renderGym();
+}
+function deleteGymEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  db.gym = db.gym.filter(g=>g.id!==id);
+  save(); renderGym();
+}
+function renderGym() {
+  const td = today();
+  const wDates = weekDates();
+  const weekSessions = [...new Set(db.gym.filter(g=>wDates.includes(g.date)).map(g=>g.date))].length;
+  document.getElementById('gym-week-count').textContent = weekSessions;
+  document.getElementById('gym-total').textContent = db.gym.length;
+  
+  const el = document.getElementById('gym-list');
+  if (!db.gym.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">💪</div><div class="empty-text">No workouts logged</div><div class="empty-sub">Tap + to log your first workout</div></div></div>';
+    return;
+  }
+  
+  // Group by date
+  const byDate = {};
+  db.gym.forEach(g=>{
+    if(!byDate[g.date]) byDate[g.date]=[];
+    byDate[g.date].push(g);
+  });
+  
+  // Personal records (max weight per exercise)
+  const PRs = {};
+  db.gym.forEach(g=>{
+    const maxW = Math.max(...g.sets.map(s=>parseFloat(s.weight)||0));
+    if (!PRs[g.exercise]||PRs[g.exercise]<maxW) PRs[g.exercise]=maxW;
+  });
+  
+  el.innerHTML = Object.entries(byDate).slice(0,10).map(([date,entries])=>`
+    <div class="section-label" style="margin-top:16px">${date===td?'Today':fmt(date)}</div>
+    ${entries.map(e=>{
+      const maxW = Math.max(...e.sets.map(s=>parseFloat(s.weight)||0));
+      const isPR = PRs[e.exercise]===maxW && maxW>0;
+      const totalVol = e.sets.reduce((a,s)=>(parseInt(s.reps)||0)*(parseFloat(s.weight)||0)+a,0);
+      return `<div class="card-sm">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:15px;font-weight:600">💪 ${e.exercise}</span>
+              ${isPR?'<span class="badge badge-orange" style="font-size:11px">🏆 PR</span>':''}
+            </div>
+            <span class="badge badge-gray" style="font-size:11px;margin-top:4px">${e.muscle}</span>
+          </div>
+          <button class="btn btn-sm" style="background:var(--red-soft);color:var(--red);flex-shrink:0" onclick="deleteGymEntry('${e.id}')">×</button>
+        </div>
+        <div style="margin-top:10px">
+          ${e.sets.map((s,i)=>`<div style="display:flex;gap:16px;font-size:13px;padding:4px 0;border-bottom:0.5px solid var(--border);color:var(--text2)">
+            <span style="color:var(--text3);min-width:40px">Set ${i+1}</span>
+            <span>${s.reps||'—'} reps</span>
+            <span>${s.weight||'—'} kg</span>
+          </div>`).join('')}
+        </div>
+        ${totalVol>0?`<div style="font-size:12px;color:var(--text3);margin-top:8px">Total volume: ${totalVol.toLocaleString()} kg</div>`:''}
+        ${e.notes?`<div style="font-size:12px;color:var(--text3);margin-top:4px">📝 ${e.notes}</div>`:''}
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+
+// ═══════════════ JOURNAL ════════════════
+let selectedMood = '';
+function selectMood(emoji, label) {
+  selectedMood = emoji;
+  document.getElementById('journal-mood').value = emoji;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+}
+function openJournalSheet(editId) {
+  selectedMood = '';
+  document.getElementById('journal-edit-id').value='';
+  document.getElementById('journal-mood').value='';
+  document.getElementById('journal-text').value='';
+  document.getElementById('journal-wins').value='';
+  document.getElementById('journal-lessons').value='';
+  document.getElementById('journal-gratitude').value='';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('journal-sheet-title').textContent="Today's Journal";
+  if (editId) {
+    const j = db.journal.find(x=>x.id===editId);
+    if (j) {
+      document.getElementById('journal-edit-id').value=editId;
+      document.getElementById('journal-text').value=j.text||'';
+      document.getElementById('journal-wins').value=j.wins||'';
+      document.getElementById('journal-lessons').value=j.lessons||'';
+      document.getElementById('journal-gratitude').value=j.gratitude||'';
+      selectedMood=j.mood||'';
+      document.getElementById('journal-mood').value=j.mood||'';
+      document.getElementById('journal-sheet-title').textContent='Edit Entry';
+    }
+  }
+  openSheet('journal-sheet');
+}
+function saveJournal() {
+  const text = document.getElementById('journal-text').value.trim();
+  if (!text && !selectedMood) return alert('Add a mood or write something');
+  const id = document.getElementById('journal-edit-id').value;
+  const entry = {
+    id: id||uid(),
+    date: today(),
+    mood: document.getElementById('journal-mood').value,
+    text,
+    wins: document.getElementById('journal-wins').value.trim(),
+    lessons: document.getElementById('journal-lessons').value.trim(),
+    gratitude: document.getElementById('journal-gratitude').value.trim()
+  };
+  if (id) {
+    const idx = db.journal.findIndex(j=>j.id===id);
+    if(idx>-1) db.journal[idx]=entry;
+  } else {
+    db.journal.unshift(entry);
+  }
+  save(); closeSheet('journal-sheet'); renderJournal();
+}
+function deleteJournal(id) {
+  if (!confirm('Delete journal entry?')) return;
+  db.journal = db.journal.filter(j=>j.id!==id);
+  save(); renderJournal();
+}
+function renderJournal() {
+  const el = document.getElementById('journal-list');
+  if (!db.journal.length) {
+    el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">📔</div><div class="empty-text">No journal entries</div><div class="empty-sub">Record your day, moods, and wins</div></div></div>';
+    return;
+  }
+  el.innerHTML = db.journal.slice(0,10).map(j=>`
+    <div class="journal-entry">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${j.mood?`<span style="font-size:20px">${j.mood}</span>`:''}
+          <span class="date-chip">${fmt(j.date)}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" style="font-size:11px" onclick="openJournalSheet('${j.id}')">Edit</button>
+          <button class="btn btn-sm" style="background:var(--red-soft);color:var(--red);font-size:11px" onclick="deleteJournal('${j.id}')">×</button>
+        </div>
+      </div>
+      ${j.text?`<div class="journal-text" style="margin-top:8px">${j.text}</div>`:''}
+      ${j.wins?`<div style="font-size:12px;color:var(--green);margin-top:6px">🏆 ${j.wins}</div>`:''}
+      ${j.gratitude?`<div style="font-size:12px;color:var(--purple);margin-top:4px">🙏 ${j.gratitude}</div>`:''}
+    </div>
+  `).join('');
+}
+
+// ═══════════════ ANALYTICS ════════════════
+function calcWeeklyScore() {
+  const wDates = weekDates();
+  let score = 0, total = 0;
+  
+  // Habit score (40%)
+  if (db.habits.length) {
+    let hDone=0, hTotal=db.habits.length*7;
+    db.habits.forEach(h=>{wDates.forEach(d=>{if(db.habitLogs[h.id]&&db.habitLogs[h.id].includes(d))hDone++;});});
+    score += (hDone/hTotal)*40; total+=40;
+  }
+  
+  // Task score (30%)
+  const wTasks = db.tasks.filter(t=>wDates.includes(t.created)||wDates.includes(t.due));
+  if (wTasks.length) {
+    const done = wTasks.filter(t=>t.done).length;
+    score += (done/wTasks.length)*30; total+=30;
+  }
+  
+  // Gym score (20%)
+  const gymDays = new Set(db.gym.filter(g=>wDates.includes(g.date)).map(g=>g.date)).size;
+  score += Math.min(gymDays/4,1)*20; total+=20;
+  
+  // Journal score (10%)
+  const jDone = db.journal.filter(j=>wDates.includes(j.date)).length;
+  score += Math.min(jDone/3,1)*10; total+=10;
+  
+  return total>0 ? Math.round(score) : 0;
+}
+
+function renderAnalytics() {
+  const td = today();
+  const wDates = weekDates();
+  
+  const score = calcWeeklyScore();
+  const habTotal = db.habits.length*7;
+  let habDone = 0;
+  db.habits.forEach(h=>{wDates.forEach(d=>{if(db.habitLogs[h.id]&&db.habitLogs[h.id].includes(d))habDone++;});});
+  const habPct = habTotal>0?Math.round(habDone/habTotal*100):0;
+  
+  const tasksDone = db.tasks.filter(t=>t.done).length;
+  const tasksTotal = db.tasks.length;
+  const gymWeek = new Set(db.gym.filter(g=>wDates.includes(g.date)).map(g=>g.date)).size;
+  const avgGoal = db.goals.length?Math.round(db.goals.reduce((a,g)=>{
+    const s=g.startValue||0;
+    const p=g.target!==s?Math.max(0,Math.min(100,(g.current-s)/(g.target-s)*100)):100;
+    return a+p;
+  },0)/db.goals.length):0;
+  
+  const scoreColor = score>=80?'var(--green)':score>=50?'var(--orange)':'var(--red)';
+  
+  const el = document.getElementById('analytics-section');
+  el.innerHTML = `
+    <div class="card" style="text-align:center;padding:24px 16px">
+      <div style="font-size:52px;font-weight:800;color:${scoreColor};letter-spacing:-2px">${score}</div>
+      <div style="font-size:14px;color:var(--text3);margin-top:2px">Weekly Productivity Score</div>
+      <div class="progress-bar" style="margin-top:12px"><div class="progress-fill" style="width:${score}%;background:${scoreColor}"></div></div>
+    </div>
+    
+    <div class="analytics-card">
+      <div class="analytics-icon" style="background:var(--green-soft)">🔄</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Habit Completion</div>
+        <div style="font-size:13px;color:var(--text3)">${habDone} of ${habTotal} this week</div>
+        <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" style="width:${habPct}%;background:var(--green)"></div></div>
+      </div>
+      <span style="font-size:18px;font-weight:700;color:var(--green)">${habPct}%</span>
+    </div>
+    
+    <div class="analytics-card">
+      <div class="analytics-icon" style="background:var(--accent-soft)">✅</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Tasks Completed</div>
+        <div style="font-size:13px;color:var(--text3)">${tasksDone} of ${tasksTotal} total</div>
+        <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" style="width:${tasksTotal?Math.round(tasksDone/tasksTotal*100):0}%;background:var(--accent)"></div></div>
+      </div>
+      <span style="font-size:18px;font-weight:700;color:var(--accent)">${tasksTotal?Math.round(tasksDone/tasksTotal*100):0}%</span>
+    </div>
+    
+    <div class="analytics-card">
+      <div class="analytics-icon" style="background:var(--orange-soft)">💪</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Gym Consistency</div>
+        <div style="font-size:13px;color:var(--text3)">${gymWeek} sessions this week</div>
+        <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" style="width:${Math.min(gymWeek/5*100,100)}%;background:var(--orange)"></div></div>
+      </div>
+      <span style="font-size:18px;font-weight:700;color:var(--orange)">${gymWeek}/5</span>
+    </div>
+    
+    <div class="analytics-card">
+      <div class="analytics-icon" style="background:var(--purple-soft)">🎯</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Goal Progress</div>
+        <div style="font-size:13px;color:var(--text3)">${db.goals.length} active goals</div>
+        <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" style="width:${avgGoal}%;background:var(--purple)"></div></div>
+      </div>
+      <span style="font-size:18px;font-weight:700;color:var(--purple)">${avgGoal}%</span>
+    </div>
+    
+    <div class="analytics-card">
+      <div class="analytics-icon" style="background:var(--pink-soft)">📔</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">Journal Entries</div>
+        <div style="font-size:13px;color:var(--text3)">${db.journal.length} total entries</div>
+      </div>
+      <span style="font-size:18px;font-weight:700;color:var(--pink)">${db.journal.length}</span>
+    </div>
+    
+    <div class="card" style="text-align:center">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:8px">Mood this week</div>
+      <div style="font-size:28px;letter-spacing:4px">
+        ${db.journal.filter(j=>wDates.includes(j.date)).map(j=>j.mood||'').join('')||'—'}
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════ NOTES PAGE SETUP ════════════════
+function setupNotesPage() {
+  // Notes page is dynamically created
+  const notesPage = document.createElement('div');
+  notesPage.className = 'page';
+  notesPage.id = 'page-notes';
+  notesPage.innerHTML = `
+    <div style="padding-top:8px"></div>
+    <input class="input" type="search" placeholder="Search notes…" id="note-search" oninput="renderNotes()" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="notes-cat-row"></div>
+    <div id="notes-list"></div>
+  `;
+  document.getElementById('pages').appendChild(notesPage);
+}
+
+// ═══════════════ INIT ════════════════
+function init() {
+  load();
+  
+  // Set today's date as default for inputs
+  const td = today();
+  document.querySelectorAll('input[type="date"]').forEach(i=>{if(!i.value)i.value=td;});
+  
+  // Init gym sets
+  gymSets = [{reps:'',weight:''}];
+  
+  // Handle FAB overlay close
+  document.addEventListener('click', e=>{
+    if(fabOpen && !e.target.closest('#fab') && !e.target.closest('#fab-menu')) {
+      closeFab();
+    }
+  });
+  
+  // Render home
+  activatePage('home');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

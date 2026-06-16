@@ -139,16 +139,17 @@ body {
   flex: 1;
   overflow: hidden;
   position: relative;
-  padding-top: calc(var(--safe-top) + var(--header-h));
-  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
 }
 .page {
   position: absolute;
-  inset: 0;
+  top: calc(var(--safe-top) + var(--header-h));
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 0 16px 24px;
+  padding: 12px 16px 32px;
   display: none;
   opacity: 0;
   transform: translateX(20px);
@@ -657,7 +658,6 @@ select.input { cursor: pointer; }
   <div id="pages">
     <!-- ═══════════════════════════ HOME ═══════════════════════════ -->
     <div class="page active" id="page-home">
-      <div style="padding-top:8px"></div>
       <!-- Greeting -->
       <div class="card" style="background:linear-gradient(135deg,#007aff 0%,#5856d6 100%);color:white;">
         <div style="font-size:13px;opacity:0.85;margin-bottom:2px" id="home-greeting"></div>
@@ -725,7 +725,6 @@ select.input { cursor: pointer; }
 
     <!-- ═══════════════════════════ TASKS ═══════════════════════════ -->
     <div class="page" id="page-tasks">
-      <div style="padding-top:8px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="task-filter-row">
         <span class="tag active" onclick="filterTasks('all',this)">All</span>
         <span class="tag" onclick="filterTasks('today',this)">Today</span>
@@ -739,7 +738,6 @@ select.input { cursor: pointer; }
 
     <!-- ═══════════════════════════ HABITS ═══════════════════════════ -->
     <div class="page" id="page-habits">
-      <div style="padding-top:8px"></div>
       <!-- Week view -->
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
@@ -753,7 +751,6 @@ select.input { cursor: pointer; }
 
     <!-- ═══════════════════════════ NOTES ═══════════════════════════ -->
     <div class="page" id="page-notes">
-      <div style="padding-top:8px"></div>
       <input class="input" type="search" placeholder="Search notes…" id="note-search" oninput="renderNotes()" style="margin-bottom:12px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="notes-cat-row"></div>
       <div id="notes-list"></div>
@@ -761,13 +758,11 @@ select.input { cursor: pointer; }
 
     <!-- ═══════════════════════════ GOALS ═══════════════════════════ -->
     <div class="page" id="page-goals">
-      <div style="padding-top:8px"></div>
       <div id="goals-list"></div>
     </div>
 
     <!-- ═══════════════════════════ GYM ═══════════════════════════ -->
     <div class="page" id="page-gym">
-      <div style="padding-top:8px"></div>
       <div class="card-row">
         <div class="stat">
           <div class="stat-label">This week</div>
@@ -785,7 +780,6 @@ select.input { cursor: pointer; }
 
     <!-- ═══════════════════════════ MORE ═══════════════════════════ -->
     <div class="page" id="page-more">
-      <div style="padding-top:8px"></div>
       <div class="card-row">
         <div class="stat" onclick="goTo('notes')" style="cursor:pointer">
           <div style="font-size:24px;margin-bottom:4px">📝</div>
@@ -2082,7 +2076,6 @@ function setupNotesPage() {
   notesPage.className = 'page';
   notesPage.id = 'page-notes';
   notesPage.innerHTML = `
-    <div style="padding-top:8px"></div>
     <input class="input" type="search" placeholder="Search notes…" id="note-search" oninput="renderNotes()" style="margin-bottom:12px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="notes-cat-row"></div>
     <div id="notes-list"></div>
